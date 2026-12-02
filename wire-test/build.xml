@@ -19,4 +19,17 @@ limitations under the License.
 	<property name="wire.enrichment" value="asm" />
 	<property name="unittests.jvmarg1" value="-Dcom.braintribe.wire.enrichment=${wire.enrichment}" />
 	<bt:import artifact="com.braintribe.devrock.ant:unit-test-ant-script#1.0" useCase="DEVROCK" />
+
+	<target name="test"
+			description="Runs the complete Wire test suite against every managed-space enrichment backend">
+		<antcall target="unit-test-ant-script.test">
+			<param name="wire.enrichment" value="asm" />
+		</antcall>
+		<antcall target="unit-test-ant-script.test">
+			<param name="wire.enrichment" value="class-file" />
+		</antcall>
+		<antcall target="unit-test-ant-script.test">
+			<param name="wire.enrichment" value="compare" />
+		</antcall>
+	</target>
 </project>

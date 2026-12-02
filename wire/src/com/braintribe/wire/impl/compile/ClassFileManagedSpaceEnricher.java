@@ -351,7 +351,7 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 			TypeKind kind = TypeKind.fromDescriptor(parameter.descriptorString());
 			int slot = builder.parameterSlot(parameterIndex);
 			builder.loadLocal(kind, slot);
-			box(builder, kind);
+			box(builder, parameter, kind);
 		}
 
 		private void pushLockCallParameters(CodeBuilder builder) {
@@ -592,7 +592,7 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 				&& invocation.typeSymbol().equals(MTD_CURRENT_BEAN);
 	}
 
-	private static void box(CodeBuilder builder, TypeKind kind) {
+	private static void box(CodeBuilder builder, ClassDesc primitiveType, TypeKind kind) {
 		Class<?> wrapper = switch (kind) {
 			case BOOLEAN -> Boolean.class;
 			case BYTE -> Byte.class;
@@ -608,7 +608,7 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 		if (wrapper == null)
 			return;
 		ClassDesc wrapperDesc = ClassDesc.of(wrapper.getName());
-		builder.invokestatic(wrapperDesc, "valueOf", MethodTypeDesc.of(wrapperDesc, kind.upperBound()));
+		builder.invokestatic(wrapperDesc, "valueOf", MethodTypeDesc.of(wrapperDesc, primitiveType));
 	}
 
 	private static final class UniqueNameFunction implements Function<String, String> {
