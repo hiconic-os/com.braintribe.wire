@@ -76,7 +76,7 @@ public class WireContextImpl<S extends WireSpace> implements WireContext<S>, Int
 	private Predicate<String> spaceClassesSelector = (String name) -> false;
 	private Class<S> rootBeanSpaceClass;
 	private ClassLoader spaceClassLoader;
-	private ManagedSpaceEnrichmentMode managedSpaceEnrichmentMode = ManagedSpaceEnrichmentMode.asm;
+	private ManagedSpaceEnrichmentMode managedSpaceEnrichmentMode = ManagedSpaceEnrichmentMode.configuredDefault();
 	private final ThreadLocal<Deque<InstanceHolder>> stackLocal = ThreadLocal.withInitial(ArrayDeque::new);
 	private NavigableMap<String, WireModule> modulesByBasePackage = Collections.emptyNavigableMap();
 	private final Map<ScopeContext, ScopeContextHolders> scopeContextHoldersMap = new ConcurrentHashMap<>();
