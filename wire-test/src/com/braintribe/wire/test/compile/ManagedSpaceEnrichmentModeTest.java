@@ -24,6 +24,20 @@ import com.braintribe.wire.test.basic.contract.MainContract;
 
 public class ManagedSpaceEnrichmentModeTest {
 	@Test
+	public void defaultsToClassFileBackend() {
+		String configuredMode = System.getProperty(ManagedSpaceEnrichmentMode.SYSTEM_PROPERTY);
+		try {
+			System.clearProperty(ManagedSpaceEnrichmentMode.SYSTEM_PROPERTY);
+			assertThat(ManagedSpaceEnrichmentMode.configuredDefault()).isEqualTo(ManagedSpaceEnrichmentMode.classFile);
+		} finally {
+			if (configuredMode == null)
+				System.clearProperty(ManagedSpaceEnrichmentMode.SYSTEM_PROPERTY);
+			else
+				System.setProperty(ManagedSpaceEnrichmentMode.SYSTEM_PROPERTY, configuredMode);
+		}
+	}
+
+	@Test
 	public void selectsBackendPerContext() {
 		assertContextWorks(ManagedSpaceEnrichmentMode.asm);
 		assertContextWorks(ManagedSpaceEnrichmentMode.classFile);

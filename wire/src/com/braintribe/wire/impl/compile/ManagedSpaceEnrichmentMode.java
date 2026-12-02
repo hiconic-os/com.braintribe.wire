@@ -29,7 +29,7 @@ public enum ManagedSpaceEnrichmentMode {
 	public static ManagedSpaceEnrichmentMode configuredDefault() {
 		String value = System.getProperty(SYSTEM_PROPERTY);
 		if (value == null || value.isBlank())
-			return asm;
+			return classFile;
 
 		return switch (value.trim().toLowerCase()) {
 			case "asm" -> asm;
