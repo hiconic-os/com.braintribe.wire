@@ -55,6 +55,8 @@ public interface InternalWireContext {
 	boolean lockCreation(InstanceHolder instanceHolder);
 
 	void unlockCreation(InstanceHolder instanceHolder);
+
+	Throwable onCreationFailure(InstanceHolder instanceHolder, Throwable failure);
 	
 	InstancePath currentInstancePath();
 	

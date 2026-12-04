@@ -127,9 +127,9 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 	private static final MethodTypeDesc MTD_GET_HOLDER = MethodTypeDesc.of(CD_INSTANCE_HOLDER, CD_OBJECT);
 	private static final MethodTypeDesc MTD_LOCK_CREATION = MethodTypeDesc.of(CD_BOOLEAN, CD_INSTANCE_HOLDER);
 	private static final MethodTypeDesc MTD_UNLOCK_CREATION = MethodTypeDesc.of(CD_VOID, CD_INSTANCE_HOLDER);
+	private static final MethodTypeDesc MTD_CREATION_FAILURE = MethodTypeDesc.of(CD_THROWABLE, CD_INSTANCE_HOLDER, CD_THROWABLE);
 	private static final MethodTypeDesc MTD_HOLDER_GET = MethodTypeDesc.of(CD_OBJECT);
 	private static final MethodTypeDesc MTD_HOLDER_OBJECT = MethodTypeDesc.of(CD_VOID, CD_OBJECT);
-	private static final MethodTypeDesc MTD_HOLDER_THROWABLE = MethodTypeDesc.of(CD_VOID, CD_THROWABLE);
 	private static final MethodTypeDesc MTD_HOLDER_CONFIG = MethodTypeDesc.of(CD_INSTANCE_CONFIGURATION);
 	private static final MethodTypeDesc MTD_CURRENT_INSTANCE = MethodTypeDesc.of(CD_INSTANCE_CONFIGURATION);
 	private static final MethodTypeDesc MTD_CURRENT_BEAN = MethodTypeDesc.of(CD_BEAN_CONFIGURATION);
@@ -232,6 +232,7 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 		private final Map<ReturnInstruction, Boolean> variableReturns;
 		private int returnSlot;
 		private int holderSlot;
+		private int failureSlot;
 		private Label beginTry;
 		private Label beginCatch;
 		private Label finale;
@@ -260,6 +261,7 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 		public void atStart(CodeBuilder builder) {
 			returnSlot = builder.allocateLocal(TypeKind.REFERENCE);
 			holderSlot = builder.allocateLocal(TypeKind.REFERENCE);
+			failureSlot = builder.allocateLocal(TypeKind.REFERENCE);
 			beginTry = builder.newLabel();
 			beginCatch = builder.newLabel();
 			finale = builder.newLabel();
@@ -307,12 +309,14 @@ final class ClassFileManagedSpaceEnricher implements ManagedSpaceEnricher {
 		@Override
 		public void atEnd(CodeBuilder builder) {
 			builder.labelBinding(beginCatch);
-			builder.dup();
-			builder.aload(holderSlot);
-			builder.swap();
-			builder.invokeinterface(CD_INSTANCE_HOLDER, "onCreationFailure", MTD_HOLDER_THROWABLE);
+			builder.astore(failureSlot);
+			pushLockCallParameters(builder);
+			builder.aload(failureSlot);
+			builder.invokeinterface(CD_INTERNAL_WIRE_CONTEXT, "onCreationFailure", MTD_CREATION_FAILURE);
+			builder.astore(failureSlot);
 			pushLockCallParameters(builder);
 			builder.invokeinterface(CD_INTERNAL_WIRE_CONTEXT, "unlockCreation", MTD_UNLOCK_CREATION);
+			builder.aload(failureSlot);
 			builder.athrow();
 
 			builder.labelBinding(finale);

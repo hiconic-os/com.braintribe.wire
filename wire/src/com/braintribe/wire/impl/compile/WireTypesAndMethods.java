@@ -104,6 +104,8 @@ public interface WireTypesAndMethods {
 			.ret(booleanType);
 	MethodDescriptor unlockCreationMethod = wireContextType.method("unlockCreation").par(instanceHolderType)
 			.ret(voidType);
+	MethodDescriptor handleCreationFailureMethod = wireContextType.method("onCreationFailure").par(instanceHolderType).par(throwableType)
+			.ret(throwableType);
 
 	TypeInfo wireScopeType = new TypeInfo(WireScope.class);
 	MethodDescriptor createHolderSupplierMethod = wireScopeType.method("createHolderSupplier")
@@ -131,7 +133,6 @@ public interface WireTypesAndMethods {
 	MethodDescriptor onPostConstructMethod = instanceHolderType.method("onPostConstruct").par(objectType)
 			.ret(void.class);
 	MethodDescriptor publishMethod = instanceHolderType.method("publish").par(objectType).ret(voidType);
-	MethodDescriptor onCreationFailureMethod = instanceHolderType.method("onCreationFailure").par(throwableType).ret(voidType);
 	MethodDescriptor getMethod = instanceHolderType.method("get").ret(objectType);
 
 	// legacy types and methods

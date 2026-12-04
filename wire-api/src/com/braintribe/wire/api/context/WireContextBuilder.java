@@ -133,6 +133,9 @@ public interface WireContextBuilder<S extends WireSpace> {
 	 */
 	WireContextBuilder<S> creationListener(CreationListener creationListener);
 
+	/** Configures host-specific translation of exceptions leaving managed bean creation methods. */
+	WireContextBuilder<S> exceptionTransformer(WireExceptionTransformer exceptionTransformer);
+
 	/**
 	 * Actually constructs the {@link WireContext} from the given builder informations and returns it for usage.
 	 */

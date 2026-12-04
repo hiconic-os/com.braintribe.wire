@@ -15,14 +15,45 @@
 // ============================================================================
 package com.braintribe.wire.test.exception;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.Test;
 
 import com.braintribe.wire.api.Wire;
 import com.braintribe.wire.api.context.WireContext;
+import com.braintribe.wire.api.context.WireExceptionContext;
+import com.braintribe.wire.impl.compile.ManagedSpaceEnrichmentMode;
+import com.braintribe.wire.impl.context.WireContextBuilderImpl;
 import com.braintribe.wire.test.exception.wire.ExceptionTestWireModule;
 import com.braintribe.wire.test.exception.wire.contract.ExceptionTestContract;
 
 public class WireExceptionTest {
+	@Test
+	public void transformsAndContextualizesFailuresWithBothBackends() {
+		assertFailureTransformation(ManagedSpaceEnrichmentMode.asm);
+		assertFailureTransformation(ManagedSpaceEnrichmentMode.classFile);
+	}
+
+	private static void assertFailureTransformation(ManagedSpaceEnrichmentMode mode) {
+		RuntimeException translated = new RuntimeException("translated");
+		WireContextBuilderImpl<ExceptionTestContract> builder = new WireContextBuilderImpl<>(ExceptionTestContract.class);
+		builder.managedSpaceEnrichmentMode(mode);
+		builder.bindContracts(ExceptionTestWireModule.class.getPackage().getName());
+		builder.exceptionTransformer((failure, path) -> {
+			assertThat(failure).isInstanceOf(IllegalStateException.class);
+			assertThat(path.toString()).contains("#erroneousInstance");
+			return translated;
+		});
+
+		try (WireContext<ExceptionTestContract> context = builder.build()) {
+			assertThatThrownBy(context.contract()::erroneousInstance).isSameAs(translated);
+			WireExceptionContext failureContext = WireExceptionContext.find(translated);
+			assertThat(failureContext).isNotNull();
+			assertThat(failureContext.path().toString()).contains("#erroneousInstance");
+		}
+	}
+
 	@Test
 	public void testException() throws Exception {
 		

@@ -31,6 +31,7 @@ import com.braintribe.wire.api.annotation.Scope;
 import com.braintribe.wire.api.context.ScopeContextHolders;
 import com.braintribe.wire.api.context.WireContext;
 import com.braintribe.wire.api.context.WireContextBuilder;
+import com.braintribe.wire.api.context.WireExceptionTransformer;
 import com.braintribe.wire.api.module.WireModule;
 import com.braintribe.wire.api.scope.CreationListener;
 import com.braintribe.wire.api.scope.LifecycleListener;
@@ -67,6 +68,7 @@ public class WireContextBuilderImpl<S extends WireSpace> implements WireContextB
 	private List<LifecycleListener> lifecycleListeners = new ArrayList<>();
 	private List<CreationListener> creationListeners = new ArrayList<>();
 	private ManagedSpaceEnrichmentMode managedSpaceEnrichmentMode = ManagedSpaceEnrichmentMode.configuredDefault();
+	private WireExceptionTransformer exceptionTransformer;
 	
 	public WireContextBuilderImpl(Class<S> beanSpace) {
 		super();
@@ -300,6 +302,12 @@ public class WireContextBuilderImpl<S extends WireSpace> implements WireContextB
 		creationListeners.add(creationListener);
 		return this;
 	}
+
+	@Override
+	public WireContextBuilder<S> exceptionTransformer(WireExceptionTransformer exceptionTransformer) {
+		this.exceptionTransformer = Objects.requireNonNull(exceptionTransformer, "exceptionTransformer");
+		return this;
+	}
 	
 	private WireContext<S> configure(WireContextImpl<S> wireContextImpl) {
 		wireContextImpl.setDefaultScopeClass(defaultScope);
@@ -323,6 +331,7 @@ public class WireContextBuilderImpl<S extends WireSpace> implements WireContextB
 		
 		wireContextImpl.setModulesByBasePackage(modulesByBasePackage);
 		wireContextImpl.setManagedSpaceEnrichmentMode(managedSpaceEnrichmentMode);
+		wireContextImpl.setExceptionTransformer(exceptionTransformer);
 
 		wireContextImpl.initialize();
 

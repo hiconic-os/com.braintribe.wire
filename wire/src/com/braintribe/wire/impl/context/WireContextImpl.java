@@ -42,6 +42,8 @@ import com.braintribe.wire.api.context.InternalWireContext;
 import com.braintribe.wire.api.context.ScopeContextHolders;
 import com.braintribe.wire.api.context.WireContext;
 import com.braintribe.wire.api.context.WireContextConfiguration;
+import com.braintribe.wire.api.context.WireExceptionContext;
+import com.braintribe.wire.api.context.WireExceptionTransformer;
 import com.braintribe.wire.api.module.WireModule;
 import com.braintribe.wire.api.scope.CreationListener;
 import com.braintribe.wire.api.scope.DefaultScope;
@@ -81,6 +83,7 @@ public class WireContextImpl<S extends WireSpace> implements WireContext<S>, Int
 	private Function<ScopeContext, Map<ScopeContext, ScopeContextHolders>> shareScopeContextsExpert;
 	private List<Class<? extends WireSpace>> spacesToAutoload = Collections.emptyList();
 	private final List<CreationListener> creationListeners = new ArrayList<>();
+	private WireExceptionTransformer exceptionTransformer = (failure, path) -> failure;
 
 	public WireContextImpl(Class<S> beanSpace, ContractSpaceResolver contractSpaceResolver) {
 		this(null, beanSpace, contractSpaceResolver);
@@ -107,6 +110,11 @@ public class WireContextImpl<S extends WireSpace> implements WireContext<S>, Int
 
 	public void setManagedSpaceEnrichmentMode(ManagedSpaceEnrichmentMode managedSpaceEnrichmentMode) {
 		this.managedSpaceEnrichmentMode = managedSpaceEnrichmentMode;
+	}
+
+	public void setExceptionTransformer(WireExceptionTransformer exceptionTransformer) {
+		if (exceptionTransformer != null)
+			this.exceptionTransformer = exceptionTransformer;
 	}
 
 	public void initialize() {
@@ -395,6 +403,28 @@ public class WireContextImpl<S extends WireSpace> implements WireContext<S>, Int
 		beanHolder.unlockCreation();
 		onAfterCreation(beanHolder);
 		pop();
+	}
+
+	@Override
+	public Throwable onCreationFailure(InstanceHolder beanHolder, Throwable failure) {
+		try {
+			beanHolder.onCreationFailure(failure);
+		} catch (Throwable notificationFailure) {
+			if (notificationFailure != failure)
+				failure.addSuppressed(notificationFailure);
+		}
+		InstancePath path = new ListInstancePath(currentInstancePath());
+		Throwable transformed;
+		try {
+			transformed = Objects.requireNonNull(exceptionTransformer.transform(failure, path), "exceptionTransformer result");
+		} catch (Throwable transformationFailure) {
+			if (transformationFailure != failure)
+				failure.addSuppressed(transformationFailure);
+			transformed = failure;
+		}
+		if (WireExceptionContext.find(transformed) == null)
+			transformed.addSuppressed(new WireExceptionContext(path));
+		return transformed;
 	}
 
 	private void onAfterCreation(InstanceHolder beanHolder) {

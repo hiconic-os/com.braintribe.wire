@@ -441,12 +441,16 @@ public class WireManagedSpaceFactory implements Opcodes, WireTypesAndMethods {
 			int nextVarIndex = methodNode.maxLocals;
 			int returnVariableIndex = nextVarIndex++;
 			int holderVariableIndex = nextVarIndex++;
+			int failureVariableIndex = nextVarIndex++;
 			LocalVariableNode returnVariable = new LocalVariableNode("$instance$", objectType.desc, null, startLabel, endLabel, returnVariableIndex);
 			LocalVariableNode holderVariable = new LocalVariableNode("$instanceHolder$", instanceHolderType.desc, null, startLabel, endLabel,
 					holderVariableIndex);
+			LocalVariableNode failureVariable = new LocalVariableNode("$creationFailure$", throwableType.desc, null, startLabel, endLabel,
+					failureVariableIndex);
 
 			localVariables.add(returnVariable);
 			localVariables.add(holderVariable);
+			localVariables.add(failureVariable);
 
 			InsnList instructions = methodNode.instructions;
 
@@ -589,8 +593,13 @@ public class WireManagedSpaceFactory implements Opcodes, WireTypesAndMethods {
 
 			// catch block
 			afterBlock.add(beginCatch);
-			writeOnCreationFailure(holderVariableIndex, afterBlock);
+			afterBlock.add(new VarInsnNode(ASTORE, failureVariableIndex));
+			pushLockCallParameters(targetTypeInternalName, afterBlock, holderVariableIndex);
+			afterBlock.add(new VarInsnNode(ALOAD, failureVariableIndex));
+			afterBlock.add(handleCreationFailureMethod.invoke());
+			afterBlock.add(new VarInsnNode(ASTORE, failureVariableIndex));
 			writeUnlockCreation(targetTypeInternalName, afterBlock, holderVariableIndex);
+			afterBlock.add(new VarInsnNode(ALOAD, failureVariableIndex));
 			afterBlock.add(new InsnNode(ATHROW));
 
 			// try finale
@@ -609,13 +618,6 @@ public class WireManagedSpaceFactory implements Opcodes, WireTypesAndMethods {
 
 			// ignore methodNode.maxStack as this will be recomputed by the ClassWriter
 		}
-	}
-
-	private static void writeOnCreationFailure(int holderVariableIndex, InsnList afterBlock) {
-		afterBlock.add(new InsnNode(DUP));
-		afterBlock.add(new VarInsnNode(ALOAD, holderVariableIndex));
-		afterBlock.add(new InsnNode(SWAP));
-		afterBlock.add(onCreationFailureMethod.invoke());
 	}
 
 	private static void writeCurrentInstance(int holderVariableIndex, InsnList instructions, MethodInsnNode currentInstanceCall, boolean legacy) {
