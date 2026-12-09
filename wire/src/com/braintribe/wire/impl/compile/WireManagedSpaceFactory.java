@@ -664,11 +664,13 @@ public class WireManagedSpaceFactory implements Opcodes, WireTypesAndMethods {
 				 */
 
 				int contextParameterCount = parameterTypes.length;
+				int parameterSlot = 1;
 				for (int i = 0; i < contextParameterCount; i++) {
 					beforeBlock.add(new InsnNode(DUP));
-					loadObjectArg(parameterTypes[i], i + 1, beforeBlock);
+					loadObjectArg(parameterTypes[i], parameterSlot, beforeBlock);
 					beforeBlock.add(addMethod.invoke());
 					beforeBlock.add(new InsnNode(POP));
+					parameterSlot += parameterTypes[i].getSize();
 				}
 
 				break;

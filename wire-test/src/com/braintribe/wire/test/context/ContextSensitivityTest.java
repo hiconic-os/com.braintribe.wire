@@ -47,6 +47,14 @@ public class ContextSensitivityTest {
 		Object value = contract.someInstance("Hallo", "Welt");
 		
 		assertThat(value).isEqualTo(Arrays.asList("Hallo", "Welt"));
+
+		Object primitiveValue = contract.primitiveParameters(true, (byte) 2, (short) 3, 4, 5L, 6.0f, 7.0d, '8', "nine");
+		Object samePrimitiveValue = contract.primitiveParameters(true, (byte) 2, (short) 3, 4, 5L, 6.0f, 7.0d, '8', "nine");
+		Object differentPrimitiveValue = contract.primitiveParameters(false, (byte) 2, (short) 3, 4, 5L, 6.0f, 7.0d, '8', "nine");
+
+		assertThat(primitiveValue).isEqualTo(Arrays.asList(true, (byte) 2, (short) 3, 4, 5L, 6.0f, 7.0d, '8', "nine"));
+		assertThat(samePrimitiveValue).isSameAs(primitiveValue);
+		assertThat(differentPrimitiveValue).isNotSameAs(primitiveValue);
 	}
 	
 	@Test

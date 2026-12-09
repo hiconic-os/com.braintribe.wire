@@ -19,4 +19,5 @@ import com.braintribe.wire.api.space.WireSpace;
 
 public interface MultiParameterInstancesContract extends WireSpace {
 	Object someInstance(String s1, String s2);
+	Object primitiveParameters(boolean bool, byte b, short s, int i, long l, float f, double d, char c, String text);
 }

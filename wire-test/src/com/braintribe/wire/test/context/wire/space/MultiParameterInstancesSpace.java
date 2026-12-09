@@ -36,4 +36,22 @@ public class MultiParameterInstancesSpace implements MultiParameterInstancesCont
 		return list;
 	}
 
+	@Managed
+	@Override
+	public Object primitiveParameters(boolean bool, byte b, short s, int i, long l, float f, double d, char c, String text) {
+		List<Object> list = new ArrayList<>();
+
+		list.add(bool);
+		list.add(b);
+		list.add(s);
+		list.add(i);
+		list.add(l);
+		list.add(f);
+		list.add(d);
+		list.add(c);
+		list.add(text);
+
+		return list;
+	}
+
 }

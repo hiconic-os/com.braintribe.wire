@@ -62,14 +62,14 @@ public interface WireTypesAndMethods {
 	TypeInfo doubleBoxType = new TypeInfo(Double.class);
 	TypeInfo charBoxType = new TypeInfo(Character.class);
 
-	MethodDescriptor booleanBoxMethod = booleanBoxType.method("valueOf").par(booleanType).ret(booleanBoxType);
-	MethodDescriptor byteBoxMethod = byteBoxType.method("valueOf").par(byteType).ret(byteBoxType);
-	MethodDescriptor shortBoxMethod = shortBoxType.method("valueOf").par(shortType).ret(shortBoxType);
-	MethodDescriptor intBoxMethod = intBoxType.method("valueOf").par(intType).ret(intBoxType);
-	MethodDescriptor longBoxMethod = longBoxType.method("valueOf").par(longType).ret(longBoxType);
-	MethodDescriptor floatBoxMethod = floatBoxType.method("valueOf").par(floatType).ret(floatBoxType);
-	MethodDescriptor doubleBoxMethod = doubleBoxType.method("valueOf").par(doubleType).ret(doubleBoxType);
-	MethodDescriptor charBoxMethod = charBoxType.method("valueOf").par(charType).ret(charBoxType);
+	MethodDescriptor booleanBoxMethod = booleanBoxType.staticMethod("valueOf").par(booleanType).ret(booleanBoxType);
+	MethodDescriptor byteBoxMethod = byteBoxType.staticMethod("valueOf").par(byteType).ret(byteBoxType);
+	MethodDescriptor shortBoxMethod = shortBoxType.staticMethod("valueOf").par(shortType).ret(shortBoxType);
+	MethodDescriptor intBoxMethod = intBoxType.staticMethod("valueOf").par(intType).ret(intBoxType);
+	MethodDescriptor longBoxMethod = longBoxType.staticMethod("valueOf").par(longType).ret(longBoxType);
+	MethodDescriptor floatBoxMethod = floatBoxType.staticMethod("valueOf").par(floatType).ret(floatBoxType);
+	MethodDescriptor doubleBoxMethod = doubleBoxType.staticMethod("valueOf").par(doubleType).ret(doubleBoxType);
+	MethodDescriptor charBoxMethod = charBoxType.staticMethod("valueOf").par(charType).ret(charBoxType);
 
 	TypeInfo stringType = new TypeInfo(String.class);
 	TypeInfo classType = new TypeInfo(Class.class);
